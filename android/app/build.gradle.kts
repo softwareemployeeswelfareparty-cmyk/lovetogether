@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.twogether.love"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
