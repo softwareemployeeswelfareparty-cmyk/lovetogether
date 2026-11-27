@@ -1,0 +1,298 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../../config/theme_tokens.dart';
+import '../../core/widgets/glass_card.dart';
+import '../../core/widgets/streak_counter.dart';
+import '../../core/widgets/tilt_card_3d.dart';
+import '../../data/repositories/app_repository.dart';
+import '../tasks/task_detail_screen.dart';
+import 'pair_switcher_sheet.dart';
+
+class PairSpaceScreen extends StatefulWidget {
+  final AppRepository appRepo;
+  final VoidCallback onOpenChallenges;
+  final VoidCallback onOpenThoughts;
+  final VoidCallback onOpenMusic;
+
+  const PairSpaceScreen({
+    super.key,
+    required this.appRepo,
+    required this.onOpenChallenges,
+    required this.onOpenThoughts,
+    required this.onOpenMusic,
+  });
+
+  @override
+  State<PairSpaceScreen> createState() => _PairSpaceScreenState();
+}
+
+class _PairSpaceScreenState extends State<PairSpaceScreen> {
+  bool _isPingActive = false;
+
+  void _sendSilentPing(bool isLove) {
+    HapticFeedback.heavyImpact();
+    setState(() => _isPingActive = true);
+    widget.appRepo.sendSilentPing(isLove);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(isLove ? '❤️ Sent silent heart to your partner!' : '⭐ Sent silent star to your bestie!'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) setState(() => _isPingActive = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = AppThemeTokens.of(widget.appRepo.activePairType);
+    final activePair = widget.appRepo.activePairSpace;
+    final partner = activePair?.partner;
+    final isLove = widget.appRepo.activePairType == PairType.love;
+    final streak = activePair?.currentStreak ?? 0;
+    final bestStreak = activePair?.bestStreak ?? 0;
+    final isAtRisk = activePair?.isAtRisk ?? false;
+    final currentDay = (streak + 1).clamp(1, 30);
+
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Top Bar: Partner Identity & Switcher
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  GestureDetector(
+                    onTap: () => PairSwitcherSheet.show(context, appRepo: widget.appRepo),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: tokens.primary.withOpacity(0.18),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: tokens.primary.withOpacity(0.35)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(tokens.themeIcon, color: tokens.primary, size: 16),
+                          const SizedBox(width: 8),
+                          Text(
+                            partner?.displayName ?? 'Connected Space',
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Colors.white),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white70, size: 18),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Streak Counter
+                  StreakCounterWidget(
+                    currentStreak: streak,
+                    bestStreak: bestStreak,
+                    isAtRisk: isAtRisk,
+                    pairType: widget.appRepo.activePairType,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 28),
+
+              // 3D Tilt Today's Challenge Highlight Card
+              TiltCard3D(
+                onTap: widget.onOpenChallenges,
+                child: GlassCard(
+                  padding: const EdgeInsets.all(24),
+                  backgroundColor: tokens.primary.withOpacity(0.2),
+                  borderColor: tokens.primary.withOpacity(0.4),
+                  borderWidth: 1.5,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: tokens.primary,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              'DAY $currentDay OF 30',
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Colors.white),
+                            ),
+                          ),
+                          if (isAtRisk)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: Colors.amber,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Text(
+                                'STREAK AT RISK 🔥',
+                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Colors.black87),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        isLove ? 'Deepen Your Connection Today' : 'Bestie Adventure of the Day',
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, height: 1.25),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Complete today\'s challenge together before midnight to secure your streak.',
+                        style: TextStyle(fontSize: 14, color: tokens.textSecondary, height: 1.35),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Text(
+                            'Open Today\'s Challenge',
+                            style: TextStyle(fontWeight: FontWeight.w700, color: tokens.accent, fontSize: 14),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(Icons.arrow_forward_rounded, color: tokens.accent, size: 16),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Silent Ping Button ("Thinking of you")
+              GlassCard(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => _sendSilentPing(isLove),
+                      child: AnimatedScale(
+                        duration: const Duration(milliseconds: 300),
+                        scale: _isPingActive ? 1.3 : 1.0,
+                        child: Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: tokens.accentGradient,
+                            boxShadow: [
+                              BoxShadow(color: tokens.primary.withOpacity(0.5), blurRadius: 16),
+                            ],
+                          ),
+                          child: Icon(
+                            isLove ? Icons.favorite_rounded : Icons.star_rounded,
+                            color: Colors.white,
+                            size: 28,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Silent Ping',
+                            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Tap to let them know they are in your mind right now.',
+                            style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Grid Shortcuts: Daily Thought & Listen Together
+              Row(
+                children: [
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: widget.onOpenThoughts,
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: tokens.primary.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(Icons.lock_rounded, color: tokens.primary, size: 20),
+                            ),
+                            const SizedBox(height: 14),
+                            const Text(
+                              'Daily Thought',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Private & mystery locked',
+                              style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: widget.onOpenMusic,
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(18),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: tokens.secondary.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(Icons.headphones_rounded, color: tokens.secondary, size: 20),
+                            ),
+                            const SizedBox(height: 14),
+                            const Text(
+                              'Listen Together',
+                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.white),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Synced in real-time',
+                              style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
