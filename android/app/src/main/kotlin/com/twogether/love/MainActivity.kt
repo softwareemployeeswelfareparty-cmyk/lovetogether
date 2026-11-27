@@ -1,4 +1,4 @@
-package com.twogether.love.love_app
+package com.twogether.love
 
 import io.flutter.embedding.android.FlutterActivity
 

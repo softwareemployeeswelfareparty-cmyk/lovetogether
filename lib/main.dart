@@ -35,13 +35,21 @@ void main() async {
   }
 
   final authRepo = AuthRepository(client: supabaseClient);
-  await authRepo.init();
+  try {
+    await authRepo.init();
+  } catch (e) {
+    debugPrint('AuthRepository init error: $e');
+  }
 
   final appRepo = AppRepository(
     authRepo: authRepo,
     supabaseDataSource: supabaseClient != null ? SupabaseDataSource(client: supabaseClient) : null,
   );
-  await appRepo.loadInitialData();
+  try {
+    await appRepo.loadInitialData();
+  } catch (e) {
+    debugPrint('AppRepository loadInitialData error: $e');
+  }
 
   runApp(LoveApp(
     authRepo: authRepo,
