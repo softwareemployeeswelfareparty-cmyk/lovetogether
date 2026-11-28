@@ -68,8 +68,8 @@ class _GamesHubScreenState extends State<GamesHubScreen> with SingleTickerProvid
     if (n1.isEmpty || n2.isEmpty) return;
 
     HapticFeedback.heavyImpact();
-    final hash = (n1.toLowerCase().codeUnits.fold(0, (a, b) => a + b) +
-            n2.toLowerCase().codeUnits.fold(0, (a, b) => a + b)) %
+    final int hash = (n1.toLowerCase().codeUnits.fold<int>(0, (int a, int b) => a + b) +
+            n2.toLowerCase().codeUnits.fold<int>(0, (int a, int b) => a + b)) %
         31;
     setState(() {
       _lovePercentage = 70 + hash; // 70% to 100%
