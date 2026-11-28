@@ -7,6 +7,11 @@ import '../../core/widgets/tilt_card_3d.dart';
 import '../../data/repositories/app_repository.dart';
 import '../tasks/task_detail_screen.dart';
 import 'pair_switcher_sheet.dart';
+import '../checkin/daily_checkin_screen.dart';
+import '../games/games_hub_screen.dart';
+import '../plans/shared_plans_screen.dart';
+import '../safety/safe_status_screen.dart';
+import '../crush/crush_diary_screen.dart';
 
 class PairSpaceScreen extends StatefulWidget {
   final AppRepository appRepo;
@@ -292,6 +297,197 @@ class _PairSpaceScreenState extends State<PairSpaceScreen> {
                             Text(
                               'Synced in real-time',
                               style: TextStyle(fontSize: 12, color: tokens.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+
+              // Row 2: Daily Check-in & Games Hub
+              Row(
+                children: [
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => DailyCheckinScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: tokens.primary.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Text(
+                                widget.appRepo.activePairType == PairType.crush ? '✨' : '🥰',
+                                style: const TextStyle(fontSize: 18),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Check-in', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Mood sync', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => GamesHubScreen(initialType: widget.appRepo.activePairType),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: tokens.secondary.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('🎲', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Games Hub', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('FLAMES & Quizzes', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Row 3: Shared Plans & Safe Status (or Crush Diary)
+              Row(
+                children: [
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        if (widget.appRepo.activePairType == PairType.crush) {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const CrushDiaryScreen(),
+                            ),
+                          );
+                        } else {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => SharedPlansScreen(appRepo: widget.appRepo),
+                            ),
+                          );
+                        }
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF00CEC9).withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(
+                                widget.appRepo.activePairType == PairType.crush
+                                    ? Icons.auto_stories_rounded
+                                    : Icons.calendar_month_rounded,
+                                color: const Color(0xFF00CEC9),
+                                size: 18,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    widget.appRepo.activePairType == PairType.crush
+                                        ? 'Crush Diary'
+                                        : 'Shared Plans',
+                                    style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14),
+                                  ),
+                                  Text(
+                                    widget.appRepo.activePairType == PairType.crush
+                                        ? 'Secret moments'
+                                        : 'Calendar & meetup',
+                                    style: TextStyle(fontSize: 11, color: tokens.textSecondary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SafeStatusScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.greenAccent.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(Icons.shield_outlined, color: Colors.greenAccent, size: 18),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Safe Status', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Leaving / Reached', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
                             ),
                           ],
                         ),
