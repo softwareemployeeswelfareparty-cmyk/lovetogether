@@ -35,6 +35,8 @@ class AppRepository extends ChangeNotifier {
   }
 
   bool get isGuest => _authRepo.isGuest;
+  bool get isTamil => _authRepo.isTamil;
+  AuthRepository get authRepo => _authRepo;
   ProfileModel? get currentUserProfile => _currentUserProfile;
   List<PairSpaceModel> get pairSpaces => _pairSpaces;
   String? get activePairId => _activePairId;

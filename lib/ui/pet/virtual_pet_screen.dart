@@ -74,7 +74,7 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
       petType: isFriend ? PetType.starCreature : PetType.heartPlant,
       skin: 'default',
       stage: 1,
-      streakDays: widget.appRepo.activePairSpace.currentStreak,
+      streakDays: widget.appRepo.activePairSpace?.currentStreak ?? 0,
       isSad: false,
       bothCheckedInToday: false,
       unlockedSkins: ['default'],
@@ -287,7 +287,7 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
     final pet = _pet ?? _createFallbackPet();
     final isPlant = pet.petType == PetType.heartPlant;
     final isPaired = widget.appRepo.activePairId != null &&
-        widget.appRepo.activePairSpace.partnerHandle != '@connect';
+        widget.appRepo.activePairSpace?.partner.handle != '@connect';
 
     return Scaffold(
       extendBodyBehindAppBar: true,

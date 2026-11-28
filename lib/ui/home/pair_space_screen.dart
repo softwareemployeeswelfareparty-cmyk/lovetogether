@@ -161,7 +161,7 @@ class _PairSpaceScreenState extends State<PairSpaceScreen> {
               const SizedBox(height: 20),
 
               // Connect Partner Prominent Card (Shown when not connected yet)
-              if (activePair == null || activePair.partnerHandle == '@connect' || activePair.id == 'empty') ...[
+              if (activePair == null || activePair.partner.handle == '@connect' || activePair.id == 'empty') ...[
                 GlassCard(
                   padding: const EdgeInsets.all(20),
                   backgroundColor: tokens.primary.withOpacity(0.25),
