@@ -8,25 +8,25 @@ void main() {
       final petDay1 = VirtualPetModel(
         id: 'pet_1',
         pairId: 'pair_1',
-        petType: PetType.plant,
+        petType: PetType.heartPlant,
         name: 'Little Sprout',
         stage: 1,
         waterCount: 2,
-        isThirsty: false,
+        isSad: false,
         lastNourishedAt: DateTime.now(),
       );
 
       expect(petDay1.stageLabel, contains('Sprout'));
       expect(petDay1.stageEmoji, '🌱');
-      expect(petDay1.isThirsty, false);
+      expect(petDay1.isSad, false);
 
-      final petDay20 = petDay1.copyWith(stage: 3, isThirsty: true);
+      final petDay20 = petDay1.copyWith(stage: 3, isSad: true);
       expect(petDay20.stageLabel, contains('Blooming'));
-      expect(petDay20.stageEmoji, '🥀'); // Wilting when thirsty
-      expect(petDay20.isThirsty, true);
+      expect(petDay20.stageEmoji, '🥀'); // Wilting when sad
+      expect(petDay20.isSad, true);
 
-      final petNourished = petDay20.copyWith(isThirsty: false);
-      expect(petNourished.stageEmoji, '🌸');
+      final petNourished = petDay20.copyWith(isSad: false);
+      expect(petNourished.stageEmoji, '🌷');
     });
 
     test('Expense Splitter calculates 50/50 balance correctly', () {

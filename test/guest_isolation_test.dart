@@ -10,6 +10,7 @@ import 'package:love_app/data/models/task_challenge_model.dart';
 import 'package:love_app/data/models/thought_entry_model.dart';
 import 'package:love_app/data/models/quiz_question_model.dart';
 import 'package:love_app/data/models/listen_session_model.dart';
+import 'package:love_app/data/models/pet_model.dart';
 import 'package:love_app/data/data_sources/pair_data_source.dart';
 import 'package:love_app/config/theme_tokens.dart';
 
@@ -133,6 +134,23 @@ class FreshAccountSupabaseDataSource implements PairDataSource {
 
   @override
   Stream<String> streamSilentPings(String pairId) => const Stream.empty();
+
+  @override
+  Future<VirtualPetModel?> getPetForPair(String pairId) async => null;
+
+  @override
+  Future<VirtualPetModel> nourishPet({required String pairId, required String petId}) async {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> renamePet({required String pairId, required String petId, required String newName}) async {}
+
+  @override
+  Future<void> changePetSkin({required String pairId, required String petId, required String skin}) async {}
+
+  @override
+  Future<void> syncPetDailyCheckin({required String pairId, required bool bothCheckedIn, required int streakDays}) async {}
 
   @override
   void clearState() {}

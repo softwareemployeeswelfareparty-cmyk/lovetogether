@@ -6,6 +6,7 @@ import '../models/pair_space_model.dart';
 import '../models/task_challenge_model.dart';
 import '../models/thought_entry_model.dart';
 import '../models/listen_session_model.dart';
+import '../models/pet_model.dart';
 import '../data_sources/pair_data_source.dart';
 import '../data_sources/dummy_data_source.dart';
 import '../data_sources/supabase_data_source.dart';
@@ -245,6 +246,41 @@ class AppRepository extends ChangeNotifier {
     final pairId = _activePairId;
     if (pairId == null) return null;
     return _activeDataSource.streamSilentPings(pairId);
+  }
+
+  // Virtual Pet / Plant
+  Future<VirtualPetModel?> getPetForActivePair() async {
+    final pairId = _activePairId;
+    if (pairId == null) return null;
+    return _activeDataSource.getPetForPair(pairId);
+  }
+
+  Future<VirtualPetModel?> nourishActivePet(String petId) async {
+    final pairId = _activePairId;
+    if (pairId == null) return null;
+    return _activeDataSource.nourishPet(pairId: pairId, petId: petId);
+  }
+
+  Future<void> renameActivePet(String petId, String newName) async {
+    final pairId = _activePairId;
+    if (pairId == null) return;
+    await _activeDataSource.renamePet(pairId: pairId, petId: petId, newName: newName);
+  }
+
+  Future<void> changeActivePetSkin(String petId, String skin) async {
+    final pairId = _activePairId;
+    if (pairId == null) return;
+    await _activeDataSource.changePetSkin(pairId: pairId, petId: petId, skin: skin);
+  }
+
+  Future<void> syncActivePetDailyCheckin({required bool bothCheckedIn, required int streakDays}) async {
+    final pairId = _activePairId;
+    if (pairId == null) return;
+    await _activeDataSource.syncPetDailyCheckin(
+      pairId: pairId,
+      bothCheckedIn: bothCheckedIn,
+      streakDays: streakDays,
+    );
   }
 
   @override

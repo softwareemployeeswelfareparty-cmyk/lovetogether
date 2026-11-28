@@ -6,6 +6,7 @@ import '../models/task_challenge_model.dart';
 import '../models/thought_entry_model.dart';
 import '../models/quiz_question_model.dart';
 import '../models/listen_session_model.dart';
+import '../models/pet_model.dart';
 
 class GuestActionRestrictedException implements Exception {
   final String message;
@@ -80,6 +81,13 @@ abstract class PairDataSource {
   // Silent Ping
   Future<void> sendSilentPing({required String pairId, required bool isHeart});
   Stream<String> streamSilentPings(String pairId);
+
+  // Virtual Pet / Plant
+  Future<VirtualPetModel?> getPetForPair(String pairId);
+  Future<VirtualPetModel> nourishPet({required String pairId, required String petId});
+  Future<void> renamePet({required String pairId, required String petId, required String newName});
+  Future<void> changePetSkin({required String pairId, required String petId, required String skin});
+  Future<void> syncPetDailyCheckin({required String pairId, required bool bothCheckedIn, required int streakDays});
 
   // Cleanup/Reset (mandatory for isolating guest state)
   void clearState();

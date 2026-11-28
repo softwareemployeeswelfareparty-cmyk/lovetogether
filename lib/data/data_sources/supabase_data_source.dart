@@ -8,6 +8,7 @@ import '../models/task_challenge_model.dart';
 import '../models/thought_entry_model.dart';
 import '../models/quiz_question_model.dart';
 import '../models/listen_session_model.dart';
+import '../models/pet_model.dart';
 import '../seed/tasks_seed_data.dart';
 import 'pair_data_source.dart';
 
@@ -519,6 +520,134 @@ class SupabaseDataSource implements PairDataSource {
               ? '❤️ Your partner sent you a silent heart!'
               : '⭐ Your bestie sent you a silent star!';
         });
+  }
+
+  @override
+  Future<VirtualPetModel?> getPetForPair(String pairId) async {
+    try {
+      final res = await _client.from('pets').select().eq('pair_id', pairId).maybeSingle();
+      if (res != null) {
+        return VirtualPetModel.fromMap(res);
+      }
+
+      // Initialize pet for pair if not exists
+      final pairData = await _client.from('pairs').select().eq('id', pairId).maybeSingle();
+      final type = pairData?['type']?.toString();
+      final isFriend = type == 'friend';
+
+      final initialPet = {
+        'pair_id': pairId,
+        'name': isFriend ? 'Starry' : 'Blossom',
+        'pet_type': isFriend ? 'star_creature' : 'heart_plant',
+        'skin': 'default',
+        'stage': 1,
+        'streak_days': 0,
+        'is_sad': false,
+        'both_checked_in_today': false,
+        'unlocked_skins': ['default'],
+        'water_count': 0,
+      };
+
+      final inserted = await _client.from('pets').insert(initialPet).select().single();
+      return VirtualPetModel.fromMap(inserted);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<VirtualPetModel> nourishPet({required String pairId, required String petId}) async {
+    final pet = await getPetForPair(pairId);
+    final newWater = (pet?.waterCount ?? 0) + 1;
+
+    final updated = await _client
+        .from('pets')
+        .update({
+          'water_count': newWater,
+          'is_sad': false,
+          'last_nourished_at': DateTime.now().toIso8601String(),
+          'updated_at': DateTime.now().toIso8601String(),
+        })
+        .eq('id', petId)
+        .select()
+        .single();
+
+    final uid = currentUserId;
+    if (uid != null) {
+      await _client.from('pet_events').insert({
+        'pet_id': petId,
+        'pair_id': pairId,
+        'user_id': uid,
+        'event_type': 'nourish',
+        'details': {'water_count': newWater},
+      });
+    }
+
+    return VirtualPetModel.fromMap(updated);
+  }
+
+  @override
+  Future<void> renamePet({required String pairId, required String petId, required String newName}) async {
+    await _client.from('pets').update({
+      'name': newName,
+      'updated_at': DateTime.now().toIso8601String(),
+    }).eq('id', petId);
+
+    final uid = currentUserId;
+    if (uid != null) {
+      await _client.from('pet_events').insert({
+        'pet_id': petId,
+        'pair_id': pairId,
+        'user_id': uid,
+        'event_type': 'name_change',
+        'details': {'new_name': newName},
+      });
+    }
+  }
+
+  @override
+  Future<void> changePetSkin({required String pairId, required String petId, required String skin}) async {
+    await _client.from('pets').update({
+      'skin': skin,
+      'updated_at': DateTime.now().toIso8601String(),
+    }).eq('id', petId);
+
+    final uid = currentUserId;
+    if (uid != null) {
+      await _client.from('pet_events').insert({
+        'pet_id': petId,
+        'pair_id': pairId,
+        'user_id': uid,
+        'event_type': 'skin_change',
+        'details': {'skin': skin},
+      });
+    }
+  }
+
+  @override
+  Future<void> syncPetDailyCheckin({required String pairId, required bool bothCheckedIn, required int streakDays}) async {
+    final pet = await getPetForPair(pairId);
+    if (pet == null) return;
+
+    if (bothCheckedIn) {
+      final newStage = VirtualPetModel.stageFromStreak(streakDays);
+      final newSkins = VirtualPetModel.availableSkinsForStreak(streakDays);
+
+      await _client.from('pets').update({
+        'both_checked_in_today': true,
+        'streak_days': streakDays,
+        'stage': newStage,
+        'unlocked_skins': newSkins,
+        'is_sad': false, // Recovers next day
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', pet.id);
+    } else {
+      await _client.from('pets').update({
+        'both_checked_in_today': false,
+        'is_sad': true, // Looks sad when streak breaks, never dies!
+        'updated_at': DateTime.now().toIso8601String(),
+      }).eq('id', pet.id);
+    }
   }
 
   @override

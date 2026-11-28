@@ -7,6 +7,7 @@ import '../models/task_challenge_model.dart';
 import '../models/thought_entry_model.dart';
 import '../models/quiz_question_model.dart';
 import '../models/listen_session_model.dart';
+import '../models/pet_model.dart';
 import '../seed/tasks_seed_data.dart';
 import 'pair_data_source.dart';
 
@@ -359,11 +360,96 @@ class DummyDataSource implements PairDataSource {
   @override
   Stream<String> streamSilentPings(String pairId) => _pingController.stream;
 
+  final Map<String, VirtualPetModel> _pets = {};
+
+  @override
+  Future<VirtualPetModel?> getPetForPair(String pairId) async {
+    if (!_pets.containsKey(pairId)) {
+      final pair = _dummyPairs.firstWhere((p) => p.id == pairId, orElse: () => _dummyPairs.first);
+      final isFriend = pair.type == PairType.friend;
+      final streak = pair.currentStreak;
+      final initialStage = VirtualPetModel.stageFromStreak(streak);
+      final skins = VirtualPetModel.availableSkinsForStreak(streak);
+
+      _pets[pairId] = VirtualPetModel(
+        id: 'pet_$pairId',
+        pairId: pairId,
+        name: isFriend ? 'Starry' : 'Blossom',
+        petType: isFriend ? PetType.starCreature : PetType.heartPlant,
+        skin: 'default',
+        stage: initialStage,
+        streakDays: streak,
+        isSad: false,
+        bothCheckedInToday: false,
+        unlockedSkins: skins,
+        waterCount: 3,
+        lastNourishedAt: DateTime.now(),
+      );
+    }
+    return _pets[pairId];
+  }
+
+  @override
+  Future<VirtualPetModel> nourishPet({required String pairId, required String petId}) async {
+    final pet = await getPetForPair(pairId);
+    if (pet == null) throw Exception('Pet not found');
+
+    final updated = pet.copyWith(
+      waterCount: pet.waterCount + 1,
+      isSad: false, // Nourishing immediately cheers up pet
+      lastNourishedAt: DateTime.now(),
+    );
+    _pets[pairId] = updated;
+    return updated;
+  }
+
+  @override
+  Future<void> renamePet({required String pairId, required String petId, required String newName}) async {
+    final pet = await getPetForPair(pairId);
+    if (pet != null) {
+      _pets[pairId] = pet.copyWith(name: newName);
+    }
+  }
+
+  @override
+  Future<void> changePetSkin({required String pairId, required String petId, required String skin}) async {
+    final pet = await getPetForPair(pairId);
+    if (pet != null && pet.unlockedSkins.contains(skin)) {
+      _pets[pairId] = pet.copyWith(skin: skin);
+    }
+  }
+
+  @override
+  Future<void> syncPetDailyCheckin({required String pairId, required bool bothCheckedIn, required int streakDays}) async {
+    final pet = await getPetForPair(pairId);
+    if (pet == null) return;
+
+    if (bothCheckedIn) {
+      // Both completed: Grows, streak increases, skins unlock, recovers if sad
+      final newStage = VirtualPetModel.stageFromStreak(streakDays);
+      final newSkins = VirtualPetModel.availableSkinsForStreak(streakDays);
+      _pets[pairId] = pet.copyWith(
+        bothCheckedInToday: true,
+        streakDays: streakDays,
+        stage: newStage,
+        unlockedSkins: newSkins,
+        isSad: false, // Recovers next day
+      );
+    } else {
+      // Streak broken: Looks sad, but NEVER DIES!
+      _pets[pairId] = pet.copyWith(
+        bothCheckedInToday: false,
+        isSad: true,
+      );
+    }
+  }
+
   @override
   void clearState() {
     _dummyPairs.clear();
     _thoughts.clear();
     _quizAnswers.clear();
     _listenSessions.clear();
+    _pets.clear();
   }
 }
