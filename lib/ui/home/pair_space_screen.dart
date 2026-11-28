@@ -29,14 +29,25 @@ class PairSpaceScreen extends StatefulWidget {
 class _PairSpaceScreenState extends State<PairSpaceScreen> {
   bool _isPingActive = false;
 
-  void _sendSilentPing(bool isLove) {
+  void _sendSilentPing(PairType type) {
     HapticFeedback.heavyImpact();
     setState(() => _isPingActive = true);
+    final isLove = type == PairType.love;
     widget.appRepo.sendSilentPing(isLove);
+
+    final String msg;
+    if (type == PairType.love) {
+      msg = '❤️ Sent silent heart to your partner!';
+    } else if (type == PairType.crush) {
+      msg = '✨ Sent secret sparkle to your crush!';
+    } else {
+      msg = '⭐ Sent silent star to your bestie!';
+    }
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(isLove ? '❤️ Sent silent heart to your partner!' : '⭐ Sent silent star to your bestie!'),
+        content: Text(msg),
+        backgroundColor: AppThemeTokens.of(type).primary,
         duration: const Duration(seconds: 2),
       ),
     );
@@ -177,7 +188,7 @@ class _PairSpaceScreenState extends State<PairSpaceScreen> {
                 child: Row(
                   children: [
                     GestureDetector(
-                      onTap: () => _sendSilentPing(isLove),
+                      onTap: () => _sendSilentPing(widget.appRepo.activePairType),
                       child: AnimatedScale(
                         duration: const Duration(milliseconds: 300),
                         scale: _isPingActive ? 1.3 : 1.0,

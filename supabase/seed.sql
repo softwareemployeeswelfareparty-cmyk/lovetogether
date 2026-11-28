@@ -114,3 +114,17 @@ INSERT INTO public.tasks (day_number, type, category, title, description, conten
 (30, 'friend', 'activity', 'Grand Friendship Champion Finale', '30-Day streak achieved! Generate and share your Friendship Streak Card to WhatsApp/Instagram.', '{"instructions": "Celebrate your Day 30 victory together!"}')
 ON CONFLICT (day_number, type) DO UPDATE SET
 title = EXCLUDED.title, description = EXCLUDED.description, content_data = EXCLUDED.content_data;
+
+-- ========================================================
+-- SEED DATA: THEMED DATES (Festivals & Special Celebrations)
+-- ========================================================
+INSERT INTO public.themed_dates (title, month, day, theme_name, accent_color, greeting_text) VALUES
+('Pongal Festival', 1, 14, 'pongal', '#FFA726', 'இனிய பொங்கல் நல்வாழ்த்துகள்! Happy Pongal! 🌾✨'),
+('Pongal Celebration', 1, 15, 'pongal', '#FF9800', 'பொங்கலோ பொங்கல்! Sweet moments together! 🍯'),
+('Mattu Pongal', 1, 16, 'pongal', '#FB8C00', 'மகிழ்ச்சி பொங்கட்டும்! Joyous harvest celebration! 🌞'),
+('Valentine''s Day', 2, 14, 'valentine', '#FF3366', 'Happy Valentine''s Day! Celebrating Our Special Love! 💖🌹'),
+('Friendship Day', 8, 3, 'friendship_day', '#6C5CE7', 'Happy Friendship Day to the bestie ever! 🌟🥂'),
+('Diwali Festival', 11, 1, 'diwali', '#FFD700', 'இனிய தீபாவளி நல்வாழ்த்துகள்! Sparkling Festival of Lights! 🪔✨'),
+('New Year Celebration', 1, 1, 'new_year', '#00CEC9', 'Happy New Year! Here is to new streaks and memories! 🎆🥂')
+ON CONFLICT (month, day, theme_name) DO UPDATE SET
+title = EXCLUDED.title, accent_color = EXCLUDED.accent_color, greeting_text = EXCLUDED.greeting_text;

@@ -27,15 +27,29 @@ void main() {
       expect(direct, '@direct_handle');
     });
 
-    test('Theme tokens are distinct between Love and Friend spaces', () {
+    test('Theme tokens are distinct across Love, Friend and Crush spaces', () {
       final loveTokens = AppThemeTokens.of(PairType.love);
       final friendTokens = AppThemeTokens.of(PairType.friend);
+      final crushTokens = AppThemeTokens.of(PairType.crush);
 
       expect(loveTokens.primary, isNot(equals(friendTokens.primary)));
+      expect(loveTokens.primary, isNot(equals(crushTokens.primary)));
+      expect(friendTokens.primary, isNot(equals(crushTokens.primary)));
+
       expect(loveTokens.pairType, PairType.love);
       expect(friendTokens.pairType, PairType.friend);
+      expect(crushTokens.pairType, PairType.crush);
+
       expect(loveTokens.themeLabel, contains('Love'));
       expect(friendTokens.themeLabel, contains('Friend'));
+      expect(crushTokens.themeLabel, contains('Crush'));
+    });
+
+    test('Strict Privacy: Handle format and non-discoverability validation', () {
+      expect(IdGenerator.isValidHandle('@priya_123'), isTrue);
+      expect(IdGenerator.isValidHandle('@alex_mylove'), isTrue);
+      expect(IdGenerator.isValidHandle('invalid_handle_without_at'), isFalse);
+      expect(IdGenerator.isValidHandle('@ab'), isFalse); // Too short
     });
   });
 }

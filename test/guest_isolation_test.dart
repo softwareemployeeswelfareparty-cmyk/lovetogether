@@ -43,7 +43,7 @@ class FreshAccountSupabaseDataSource implements PairDataSource {
   Future<List<ConnectionRequestModel>> getPendingConnectionRequests() async => [];
 
   @override
-  Future<void> sendConnectionRequest({required String targetHandle, required bool isLove}) async {}
+  Future<void> sendConnectionRequest({required String targetHandle, required PairType type}) async {}
 
   @override
   Future<void> acceptConnectionRequest(String requestId) async {}
@@ -56,6 +56,9 @@ class FreshAccountSupabaseDataSource implements PairDataSource {
 
   @override
   Future<void> blockUser(String userId) async {}
+
+  @override
+  Future<void> reportUser({required String userId, required String reason, String? details}) async {}
 
   @override
   Future<List<TaskChallengeModel>> getTasksForPair(String pairId, int currentDay) async => [];
@@ -164,9 +167,9 @@ void main() {
       expect(appRepo.currentUserProfile?.id, 'guest_user_id');
       expect(appRepo.currentUserProfile?.handle, '@guest_preview');
 
-      // Guest mode must have sample dummy spaces
+      // Guest mode must have sample dummy spaces (Love, Friend, and Crush)
       expect(appRepo.pairSpaces.isNotEmpty, isTrue);
-      expect(appRepo.pairSpaces.length, 2);
+      expect(appRepo.pairSpaces.length, 3);
 
       // Verify dummy partner is present
       final loveSpace = appRepo.pairSpaces.firstWhere((p) => p.type == PairType.love);
@@ -225,7 +228,7 @@ void main() {
     test('Guest write action restrictions throw GuestActionRestrictedException', () async {
       final dummy = DummyDataSource();
       expect(
-        () => dummy.sendConnectionRequest(targetHandle: '@partner', isLove: true),
+        () => dummy.sendConnectionRequest(targetHandle: '@partner', type: PairType.love),
         throwsA(isA<GuestActionRestrictedException>()),
       );
       expect(

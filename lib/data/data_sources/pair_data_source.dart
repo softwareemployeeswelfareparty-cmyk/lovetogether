@@ -1,3 +1,4 @@
+import '../../config/theme_tokens.dart';
 import '../models/profile_model.dart';
 import '../models/connection_request_model.dart';
 import '../models/pair_space_model.dart';
@@ -24,11 +25,12 @@ abstract class PairDataSource {
   Future<List<PairSpaceModel>> getMyPairSpaces();
   Future<PairSpaceModel?> getPairSpace(String pairId);
   Future<List<ConnectionRequestModel>> getPendingConnectionRequests();
-  Future<void> sendConnectionRequest({required String targetHandle, required bool isLove});
+  Future<void> sendConnectionRequest({required String targetHandle, required PairType type});
   Future<void> acceptConnectionRequest(String requestId);
   Future<void> declineConnectionRequest(String requestId);
   Future<void> removeConnection(String pairId);
   Future<void> blockUser(String userId);
+  Future<void> reportUser({required String userId, required String reason, String? details});
 
   // 30-Day Tasks & Streaks
   Future<List<TaskChallengeModel>> getTasksForPair(String pairId, int currentDay);

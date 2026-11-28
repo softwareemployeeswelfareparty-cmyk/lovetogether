@@ -53,7 +53,7 @@ CREATE TABLE IF NOT EXISTS public.connection_requests (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     sender_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
     receiver_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-    type TEXT NOT NULL CHECK (type IN ('love', 'friend')),
+    type TEXT NOT NULL CHECK (type IN ('love', 'friend', 'crush')),
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
     created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
@@ -66,7 +66,7 @@ CREATE INDEX IF NOT EXISTS idx_conn_req_sender ON public.connection_requests(sen
 -- 5. PAIRS TABLE (Each connection is an isolated pair space)
 CREATE TABLE IF NOT EXISTS public.pairs (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-    type TEXT NOT NULL CHECK (type IN ('love', 'friend')),
+    type TEXT NOT NULL CHECK (type IN ('love', 'friend', 'crush')),
     created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
     updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
@@ -185,11 +185,36 @@ CREATE TABLE IF NOT EXISTS public.pings (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     pair_id UUID NOT NULL REFERENCES public.pairs(id) ON DELETE CASCADE,
     sender_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-    ping_type TEXT NOT NULL CHECK (ping_type IN ('silent_heart', 'silent_star')),
+    ping_type TEXT NOT NULL CHECK (ping_type IN ('silent_heart', 'silent_star', 'silent_sparkle')),
     created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_pings_pair ON public.pings(pair_id, created_at);
+
+-- 15. REPORTS TABLE (Safety & Moderation)
+CREATE TABLE IF NOT EXISTS public.reports (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    reporter_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    reported_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL,
+    details TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_reports_reporter ON public.reports(reporter_id);
+
+-- 16. THEMED DATES TABLE (Festivals & Special Celebrations)
+CREATE TABLE IF NOT EXISTS public.themed_dates (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    title TEXT NOT NULL,
+    month INT NOT NULL,
+    day INT NOT NULL,
+    theme_name TEXT NOT NULL,
+    accent_color TEXT,
+    greeting_text TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+    CONSTRAINT unique_month_day_theme UNIQUE(month, day, theme_name)
+);
 
 -- ========================================================
 -- ROW LEVEL SECURITY (RLS) POLICIES
@@ -419,6 +444,24 @@ CREATE POLICY "User can send ping in pair"
     ON public.pings FOR INSERT
     WITH CHECK (auth.uid() = sender_id AND public.is_pair_member(pair_id));
 
+-- REPORTS POLICIES
+ALTER TABLE public.reports ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can create reports"
+    ON public.reports FOR INSERT
+    WITH CHECK (auth.uid() = reporter_id);
+
+CREATE POLICY "Users can view own reports"
+    ON public.reports FOR SELECT
+    USING (auth.uid() = reporter_id);
+
+-- THEMED DATES POLICIES
+ALTER TABLE public.themed_dates ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Anyone can view themed dates"
+    ON public.themed_dates FOR SELECT
+    USING (true);
+
 -- ========================================================
 -- TRIGGERS & STORED PROCEDURES
 -- ========================================================
@@ -520,8 +563,16 @@ BEGIN
     INSERT INTO public.listen_sessions(pair_id, song_title, song_artist, song_url)
     VALUES (
         v_new_pair_id,
-        CASE WHEN v_request.type = 'love' THEN 'Golden Hour' ELSE 'Count on Me' END,
-        CASE WHEN v_request.type = 'love' THEN 'JVKE' ELSE 'Bruno Mars' END,
+        CASE 
+            WHEN v_request.type = 'love' THEN 'Golden Hour' 
+            WHEN v_request.type = 'crush' THEN 'Enchanted'
+            ELSE 'Count on Me' 
+        END,
+        CASE 
+            WHEN v_request.type = 'love' THEN 'JVKE' 
+            WHEN v_request.type = 'crush' THEN 'Taylor Swift'
+            ELSE 'Bruno Mars' 
+        END,
         'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
     );
 

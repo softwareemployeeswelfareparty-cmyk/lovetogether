@@ -67,6 +67,22 @@ class DummyDataSource implements PairDataSource {
         isAtRisk: false,
         createdAt: DateTime.now().subtract(const Duration(days: 45)),
       ),
+      PairSpaceModel(
+        id: 'dummy_pair_crush_1',
+        type: PairType.crush,
+        partner: ProfileModel(
+          id: 'dummy_partner_sam',
+          email: 'sam@crush.app',
+          displayName: 'Sam (Crush)',
+          handle: '@sam_dreamy',
+          avatarUrl: null,
+          createdAt: DateTime.now().subtract(const Duration(days: 10)),
+        ),
+        currentStreak: 3,
+        bestStreak: 5,
+        isAtRisk: false,
+        createdAt: DateTime.now().subtract(const Duration(days: 10)),
+      ),
     ];
 
     _thoughts.addAll([
@@ -160,7 +176,7 @@ class DummyDataSource implements PairDataSource {
   }
 
   @override
-  Future<void> sendConnectionRequest({required String targetHandle, required bool isLove}) async {
+  Future<void> sendConnectionRequest({required String targetHandle, required PairType type}) async {
     throw GuestActionRestrictedException('Sign up to connect with real friends and partners!');
   }
 
@@ -182,6 +198,11 @@ class DummyDataSource implements PairDataSource {
   @override
   Future<void> blockUser(String userId) async {
     _dummyPairs.removeWhere((p) => p.partner.id == userId);
+  }
+
+  @override
+  Future<void> reportUser({required String userId, required String reason, String? details}) async {
+    // Demo report accepted in guest mode
   }
 
   @override

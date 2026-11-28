@@ -89,7 +89,15 @@ class SupabaseDataSource implements PairDataSource {
       if (pairData == null) continue;
 
       final pairId = pairData['id'] as String;
-      final pairType = (pairData['type'] as String?) == 'friend' ? PairType.friend : PairType.love;
+      final rawType = pairData['type'] as String?;
+      final PairType pairType;
+      if (rawType == 'friend') {
+        pairType = PairType.friend;
+      } else if (rawType == 'crush') {
+        pairType = PairType.crush;
+      } else {
+        pairType = PairType.love;
+      }
 
       // Find partner in this pair
       final partnerMemberships = await _client
@@ -178,7 +186,7 @@ class SupabaseDataSource implements PairDataSource {
   }
 
   @override
-  Future<void> sendConnectionRequest({required String targetHandle, required bool isLove}) async {
+  Future<void> sendConnectionRequest({required String targetHandle, required PairType type}) async {
     final uid = currentUserId;
     if (uid == null) return;
 
@@ -204,8 +212,20 @@ class SupabaseDataSource implements PairDataSource {
     await _client.from('connection_requests').insert({
       'sender_id': uid,
       'receiver_id': receiverId,
-      'type': isLove ? 'love' : 'friend',
+      'type': type.name,
       'status': 'pending',
+    });
+  }
+
+  @override
+  Future<void> reportUser({required String userId, required String reason, String? details}) async {
+    final uid = currentUserId;
+    if (uid == null) return;
+    await _client.from('reports').insert({
+      'reporter_id': uid,
+      'reported_id': userId,
+      'reason': reason,
+      'details': details,
     });
   }
 

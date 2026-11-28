@@ -119,8 +119,13 @@ class AppRepository extends ChangeNotifier {
     await _authRepo.signOut();
   }
 
-  Future<void> sendConnectionRequest({required String targetHandle, required bool isLove}) async {
-    await _activeDataSource.sendConnectionRequest(targetHandle: targetHandle, isLove: isLove);
+  Future<void> sendConnectionRequest({required String targetHandle, required PairType type}) async {
+    await _activeDataSource.sendConnectionRequest(targetHandle: targetHandle, type: type);
+    notifyListeners();
+  }
+
+  Future<void> reportUser({required String userId, required String reason, String? details}) async {
+    await _activeDataSource.reportUser(userId: userId, reason: reason, details: details);
     notifyListeners();
   }
 

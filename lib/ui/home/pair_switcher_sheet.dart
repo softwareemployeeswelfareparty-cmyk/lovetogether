@@ -77,7 +77,7 @@ class PairSwitcherSheet extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           const Text(
-            'Love spaces and Friend spaces are strictly isolated.',
+            'Love, Friend, and Crush spaces are strictly isolated.',
             style: TextStyle(fontSize: 13, color: Colors.white60),
           ),
           const SizedBox(height: 20),
