@@ -12,6 +12,10 @@ import '../games/games_hub_screen.dart';
 import '../plans/shared_plans_screen.dart';
 import '../safety/safe_status_screen.dart';
 import '../crush/crush_diary_screen.dart';
+import '../pet/virtual_pet_screen.dart';
+import '../focus/focus_together_screen.dart';
+import '../lists/shared_lists_screen.dart';
+import '../cards/appreciation_cards_screen.dart';
 
 class PairSpaceScreen extends StatefulWidget {
   final AppRepository appRepo;
@@ -486,6 +490,173 @@ class _PairSpaceScreenState extends State<PairSpaceScreen> {
                                 children: [
                                   const Text('Safe Status', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
                                   Text('Leaving / Reached', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Row 4: Virtual Pet/Plant & Focus Together (Pomodoro)
+              Row(
+                children: [
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => VirtualPetScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2ECC71).withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('🌱', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Virtual Plant', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Check-in to grow', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => FocusTogetherScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE67E22).withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('⏱️', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Focus Together', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Synced Pomodoro', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Row 5: Shared Lists & Expense Splitter & Appreciation Cards
+              Row(
+                children: [
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SharedListsScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF3498DB).withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Icon(Icons.receipt_long_rounded, color: Color(0xFF3498DB), size: 18),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Lists & Split', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Checklist & 50/50', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => AppreciationCardsScreen(
+                              pairType: widget.appRepo.activePairType,
+                              partnerName: partner?.displayName,
+                            ),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFF758C).withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('💌', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Love Cards', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Thanks & Sorry', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
                                 ],
                               ),
                             ),
