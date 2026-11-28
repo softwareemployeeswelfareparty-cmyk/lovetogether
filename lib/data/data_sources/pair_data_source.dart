@@ -19,7 +19,7 @@ class GuestActionRestrictedException implements Exception {
 abstract class PairDataSource {
   // Profiles & User State
   Future<ProfileModel> getCurrentUserProfile();
-  Future<void> updateProfile({required String displayName, String? avatarUrl});
+  Future<void> updateProfile({required String displayName, String? handle, String? avatarUrl});
   Future<void> deleteAccount();
 
   // Connections & Pairs

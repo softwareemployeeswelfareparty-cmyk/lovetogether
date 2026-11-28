@@ -134,10 +134,11 @@ class DummyDataSource implements PairDataSource {
   }
 
   @override
-  Future<void> updateProfile({required String displayName, String? avatarUrl}) async {
+  Future<void> updateProfile({required String displayName, String? handle, String? avatarUrl}) async {
     _guestProfile = _guestProfile.copyWith(
       displayName: displayName,
-      avatarUrl: avatarUrl,
+      handle: handle ?? _guestProfile.handle,
+      avatarUrl: avatarUrl ?? _guestProfile.avatarUrl,
     );
   }
 

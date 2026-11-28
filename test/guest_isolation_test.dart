@@ -29,7 +29,7 @@ class FreshAccountSupabaseDataSource implements PairDataSource {
   Future<ProfileModel> getCurrentUserProfile() async => _realProfile;
 
   @override
-  Future<void> updateProfile({required String displayName, String? avatarUrl}) async {}
+  Future<void> updateProfile({required String displayName, String? handle, String? avatarUrl}) async {}
 
   @override
   Future<void> deleteAccount() async {}

@@ -53,7 +53,7 @@ class SupabaseDataSource implements PairDataSource {
   }
 
   @override
-  Future<void> updateProfile({required String displayName, String? avatarUrl}) async {
+  Future<void> updateProfile({required String displayName, String? handle, String? avatarUrl}) async {
     final uid = currentUserId;
     if (uid == null) return;
 
@@ -61,6 +61,9 @@ class SupabaseDataSource implements PairDataSource {
       'display_name': displayName,
       'updated_at': DateTime.now().toIso8601String(),
     };
+    if (handle != null) {
+      updates['handle'] = handle.startsWith('@') ? handle : '@$handle';
+    }
     if (avatarUrl != null) updates['avatar_url'] = avatarUrl;
 
     await _client.from('profiles').update(updates).eq('id', uid);

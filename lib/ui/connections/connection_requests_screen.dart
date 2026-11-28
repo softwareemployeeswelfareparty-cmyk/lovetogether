@@ -29,8 +29,9 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
   }
 
   Future<void> _sendRequest() async {
-    final handle = _handleController.text.trim();
+    var handle = _handleController.text.trim();
     if (handle.isEmpty) return;
+    if (!handle.startsWith('@')) handle = '@$handle';
 
     if (widget.appRepo.isGuest) {
       GuestBanner.showSignUpPrompt(context, onSignUp: () {
@@ -71,7 +72,11 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
   void _shareMyLink() {
     final handle = widget.appRepo.currentUserProfile?.handle ?? '@user';
     final link = IdGenerator.buildInviteLink(handle);
-    Share.share('Connect with me on Love app: $link');
+    final isTa = widget.appRepo.isTamil;
+    final msg = isTa
+        ? 'ஹாய்! Love & Friends ஆப்பில் என்னுடன் இணைந்து நமது விர்ச்சுவல் செடியை வளர்க்கவும், பாடல்களை ஒன்றாகக் கேட்கவும் இந்த லிங்கைத் திறக்கவும்: $link'
+        : 'Hey! Join me on Love & Friends to grow our shared pet, complete daily tasks, and listen to music together: $link';
+    Share.share(msg);
   }
 
   void _showReportDialog(String userId, String userName) {
@@ -235,6 +240,53 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Quick WhatsApp Invite Card
+            GlassCard(
+              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(bottom: 20),
+              backgroundColor: const Color(0xFF25D366).withOpacity(0.15),
+              borderColor: const Color(0xFF25D366).withOpacity(0.4),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFF25D366),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.share_rounded, color: Colors.white, size: 20),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.appRepo.isTamil ? 'WhatsApp-ல் அழைக்கவும்' : 'Invite via WhatsApp',
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Colors.white),
+                        ),
+                        Text(
+                          widget.appRepo.isTamil
+                              ? 'ஒரே கிளிக்கில் உங்கள் பார்ட்னருக்கு நேரடி அழைப்பு அனுப்பலாம்.'
+                              : 'Send an instant 1-tap invite link to your partner.',
+                          style: const TextStyle(fontSize: 12, color: Colors.white70),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ElevatedButton(
+                    onPressed: _shareMyLink,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF25D366),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text(widget.appRepo.isTamil ? 'அழை' : 'Invite'),
+                  ),
+                ],
+              ),
+            ),
+
             // Add New Connection Card
             GlassCard(
               padding: const EdgeInsets.all(20),

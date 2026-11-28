@@ -7,6 +7,7 @@ import '../../core/widgets/glass_card.dart';
 import '../../core/widgets/tilt_card_3d.dart';
 import '../../data/models/pet_model.dart';
 import '../../data/repositories/app_repository.dart';
+import '../connections/connection_requests_screen.dart';
 
 class VirtualPetScreen extends StatefulWidget {
   final AppRepository appRepo;
@@ -46,13 +47,40 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
   }
 
   Future<void> _loadPet() async {
-    final pet = await widget.appRepo.getPetForActivePair();
-    if (mounted) {
-      setState(() {
-        _pet = pet;
-        _isLoading = false;
-      });
+    try {
+      final pet = await widget.appRepo.getPetForActivePair();
+      if (mounted) {
+        setState(() {
+          _pet = pet ?? _createFallbackPet();
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _pet = _createFallbackPet();
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  VirtualPetModel _createFallbackPet() {
+    final isFriend = widget.appRepo.activePairType == PairType.friend;
+    return VirtualPetModel(
+      id: 'local_preview_pet',
+      pairId: widget.appRepo.activePairId ?? 'preview',
+      name: isFriend ? 'Starry' : 'Blossom',
+      petType: isFriend ? PetType.starCreature : PetType.heartPlant,
+      skin: 'default',
+      stage: 1,
+      streakDays: widget.appRepo.activePairSpace.currentStreak,
+      isSad: false,
+      bothCheckedInToday: false,
+      unlockedSkins: ['default'],
+      waterCount: 3,
+      lastNourishedAt: DateTime.now(),
+    );
   }
 
   @override
@@ -68,8 +96,12 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
     _growthController.forward(from: 0.0);
 
     final updated = await widget.appRepo.nourishActivePet(_pet!.id);
-    if (mounted && updated != null) {
-      setState(() => _pet = updated);
+    if (mounted) {
+      setState(() => _pet = updated ?? _pet!.copyWith(
+        waterCount: _pet!.waterCount + 1,
+        isSad: false,
+        lastNourishedAt: DateTime.now(),
+      ));
       final isPlant = _pet!.petType == PetType.heartPlant;
       final msg = _isTamil
           ? (isPlant ? '💧 செடிக்கு நீர் ஊற்றினீர்கள்! உற்சாகம் +1' : '🐟 செல்லப்பிராணிக்கு உணவளித்தீர்கள்! மகிழ்ச்சி +1')
@@ -252,21 +284,20 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeTokens.of(widget.appRepo.activePairType);
-
-    if (_isLoading || _pet == null) {
-      return Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Center(child: CircularProgressIndicator(color: tokens.primary)),
-      );
-    }
-
-    final isPlant = _pet!.petType == PetType.heartPlant;
+    final pet = _pet ?? _createFallbackPet();
+    final isPlant = pet.petType == PetType.heartPlant;
+    final isPaired = widget.appRepo.activePairId != null &&
+        widget.appRepo.activePairSpace.partnerHandle != '@connect';
 
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         title: Text(
           isPlant
               ? (_isTamil ? 'பகிரப்பட்ட செடி 🌱' : 'Our Shared Blossom 🌱')
@@ -294,6 +325,43 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (!isPaired)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: tokens.primary.withOpacity(0.18),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: tokens.primary.withOpacity(0.4)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.info_outline_rounded, color: Colors.white, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _isTamil
+                                ? 'தனிப்பயன் முன்னோட்டம்: உங்கள் பார்ட்னரை இணைத்தால் இருவரும் சேர்ந்து வளர்க்கலாம்!'
+                                : 'Solo Preview: Connect with your partner to grow together!',
+                            style: const TextStyle(color: Colors.white, fontSize: 12),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ConnectionRequestsScreen(appRepo: widget.appRepo),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            _isTamil ? 'இணை' : 'Connect',
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 // Bilingual Language Switcher & Rules Header
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -326,7 +394,7 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
                 const SizedBox(height: 12),
 
                 // Streak broken Recovery Banner (Never dies!)
-                if (_pet!.isSad)
+                if (pet.isSad)
                   Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(12),
@@ -372,7 +440,7 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
                                     border: Border.all(color: tokens.primary),
                                   ),
                                   child: Text(
-                                    _isTamil ? 'நிலை ${_pet!.stage} / 4' : 'STAGE ${_pet!.stage} OF 4',
+                                    _isTamil ? 'நிலை ${pet.stage} / 4' : 'STAGE ${pet.stage} OF 4',
                                     style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, color: Colors.white, letterSpacing: 1),
                                   ),
                                 ),
@@ -384,11 +452,11 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                   child: Text(
-                                    _pet!.streakDays >= 100
+                                    pet.streakDays >= 100
                                         ? '🌟 Day 100+'
-                                        : (_pet!.streakDays >= 30
+                                        : (pet.streakDays >= 30
                                             ? '🌸 Day 30+'
-                                            : (_pet!.streakDays >= 7 ? '✨ Day 7+' : '🌱 Day 1-6')),
+                                            : (pet.streakDays >= 7 ? '✨ Day 7+' : '🌱 Day 1-6')),
                                     style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.white70),
                                   ),
                                 ),
@@ -409,7 +477,7 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
                                   );
                                 },
                                 child: Text(
-                                  _pet!.petEmoji,
+                                  pet.petEmoji,
                                   style: const TextStyle(fontSize: 96),
                                 ),
                               ),
@@ -421,7 +489,7 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  _pet!.name,
+                                  pet.name,
                                   style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.white),
                                 ),
                                 const SizedBox(width: 6),
@@ -433,7 +501,7 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
                               ],
                             ),
                             Text(
-                              _pet!.stageTitle,
+                              pet.stageTitle,
                               style: TextStyle(fontSize: 14, color: tokens.accent, fontWeight: FontWeight.w600),
                             ),
                             const SizedBox(height: 18),
@@ -442,7 +510,7 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
                             ClipRRect(
                               borderRadius: BorderRadius.circular(10),
                               child: LinearProgressIndicator(
-                                value: (_pet!.streakDays / 100.0).clamp(0.05, 1.0),
+                                value: (pet.streakDays / 100.0).clamp(0.05, 1.0),
                                 minHeight: 8,
                                 backgroundColor: Colors.white12,
                                 valueColor: AlwaysStoppedAnimation<Color>(tokens.primary),
@@ -453,15 +521,15 @@ class _VirtualPetScreenState extends State<VirtualPetScreen>
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Day ${_pet!.streakDays} Streak',
+                                  'Day ${pet.streakDays} Streak',
                                   style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.white70),
                                 ),
                                 Text(
-                                  _pet!.streakDays >= 100
+                                  pet.streakDays >= 100
                                       ? 'Max Evolution 🏆'
-                                      : (_pet!.streakDays >= 30
+                                      : (pet.streakDays >= 30
                                           ? 'Next: Day 100'
-                                          : (_pet!.streakDays >= 7 ? 'Next: Day 30' : 'Next: Day 7')),
+                                          : (pet.streakDays >= 7 ? 'Next: Day 30' : 'Next: Day 7')),
                                   style: TextStyle(fontSize: 11, color: tokens.textSecondary),
                                 ),
                               ],

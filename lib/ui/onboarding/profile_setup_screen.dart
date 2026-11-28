@@ -22,7 +22,7 @@ class ProfileSetupScreen extends StatefulWidget {
 
 class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _nameController = TextEditingController();
-  late String _handle;
+  final _handleController = TextEditingController();
   int _selectedAvatarIndex = 0;
 
   final List<String> _avatarEmojis = ['🌸', '🦊', '✨', '🌙', '🍓', '🥑', '🧸', '🚀'];
@@ -30,19 +30,20 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   @override
   void initState() {
     super.initState();
-    _handle = IdGenerator.generateHandle();
+    _handleController.text = IdGenerator.generateHandle();
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _handleController.dispose();
     super.dispose();
   }
 
   void _onNameChanged(String val) {
-    if (val.trim().isNotEmpty) {
+    if (val.trim().isNotEmpty && _handleController.text.startsWith('@user_')) {
       setState(() {
-        _handle = IdGenerator.generateHandle(val.trim());
+        _handleController.text = IdGenerator.generateHandle(val.trim());
       });
     }
   }
@@ -50,19 +51,21 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   void _regenerateHandle() {
     HapticFeedback.lightImpact();
     setState(() {
-      _handle = IdGenerator.generateHandle(_nameController.text.trim());
+      _handleController.text = IdGenerator.generateHandle(_nameController.text.trim());
     });
   }
 
   void _continue() {
     HapticFeedback.lightImpact();
     final name = _nameController.text.trim().isEmpty ? 'Partner' : _nameController.text.trim();
+    String handle = _handleController.text.trim();
+    if (!handle.startsWith('@')) handle = '@$handle';
 
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => NotificationPermissionScreen(
           userName: name,
-          userHandle: _handle,
+          userHandle: handle,
           avatarEmoji: _avatarEmojis[_selectedAvatarIndex],
           initialType: widget.initialType,
           onComplete: widget.onComplete,
@@ -74,7 +77,12 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   @override
   Widget build(BuildContext context) {
     final tokens = AppThemeTokens.of(widget.initialType);
-    final inviteLink = IdGenerator.buildInviteLink(_handle);
+    final handleText = _handleController.text.trim().isEmpty
+        ? '@user'
+        : (_handleController.text.trim().startsWith('@')
+            ? _handleController.text.trim()
+            : '@${_handleController.text.trim()}');
+    final inviteLink = IdGenerator.buildInviteLink(handleText);
 
     return Scaffold(
       appBar: AppBar(
@@ -199,40 +207,44 @@ class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      // Auto Generated Unique ID / Handle
+                      // Custom Unique ID / Handle
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           const Text(
-                            'Your Unique Handle',
+                            'Your Unique Handle / ID',
                             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70),
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.refresh_rounded, size: 20, color: Colors.white70),
-                            tooltip: 'Generate new handle',
+                          TextButton.icon(
+                            icon: const Icon(Icons.refresh_rounded, size: 16, color: Colors.white70),
+                            label: const Text('Auto', style: TextStyle(color: Colors.white70, fontSize: 12)),
                             onPressed: _regenerateHandle,
                           ),
                         ],
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.25),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: tokens.surfaceBorder),
+                      const SizedBox(height: 4),
+                      TextField(
+                        controller: _handleController,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
+                        decoration: InputDecoration(
+                          prefixIcon: Icon(Icons.alternate_email_rounded, color: tokens.primary, size: 20),
+                          hintText: '@your_unique_name',
+                          hintStyle: TextStyle(color: Colors.white.withOpacity(0.3)),
+                          helperText: 'Your partner uses this exact handle to connect with you.',
+                          helperStyle: TextStyle(color: tokens.textSecondary.withOpacity(0.8), fontSize: 11),
+                          filled: true,
+                          fillColor: Colors.black.withOpacity(0.2),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: tokens.surfaceBorder),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide(color: tokens.primary, width: 2),
+                          ),
                         ),
-                        child: Row(
-                          children: [
-                            Icon(Icons.alternate_email_rounded, color: tokens.primary, size: 20),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                _handle,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
-                              ),
-                            ),
-                          ],
-                        ),
+                        onChanged: (v) => setState(() {}),
                       ),
                       const SizedBox(height: 16),
 

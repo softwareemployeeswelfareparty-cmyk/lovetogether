@@ -34,8 +34,8 @@ class _AnimatedMeshGradientBackgroundState extends State<AnimatedMeshGradientBac
 
     if (!widget.reduceMotion) {
       _controller.repeat();
-      // Cap at 15 particles to maintain smooth 60fps on mid-range Android devices
-      for (int i = 0; i < 15; i++) {
+      // Cap at 8 lightweight particles to maintain buttery smooth 60fps on mid-range Android devices
+      for (int i = 0; i < 8; i++) {
         _particles.add(_Particle(
           x: _rand.nextDouble(),
           y: _rand.nextDouble(),

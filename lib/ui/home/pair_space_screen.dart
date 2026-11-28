@@ -24,6 +24,9 @@ import '../goals/shared_goals_habits_screen.dart';
 import '../motivation/motivation_screen.dart';
 import '../monetization/premium_screen.dart';
 import '../../core/widgets/ad_banner_widget.dart';
+import '../connections/connection_requests_screen.dart';
+import '../../core/utils/id_generator.dart';
+import 'package:share_plus/share_plus.dart';
 
 class PairSpaceScreen extends StatefulWidget {
   final AppRepository appRepo;
@@ -112,7 +115,7 @@ class _PairSpaceScreenState extends State<PairSpaceScreen> {
                           Icon(tokens.themeIcon, color: tokens.primary, size: 16),
                           const SizedBox(width: 8),
                           Text(
-                            partner?.displayName ?? 'Connected Space',
+                            partner?.displayName ?? (widget.appRepo.isTamil ? 'இணைப்பு இல்லை (+)' : 'No Partner Yet (+)'),
                             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14, color: Colors.white),
                           ),
                           const SizedBox(width: 6),
@@ -155,7 +158,99 @@ class _PairSpaceScreenState extends State<PairSpaceScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 28),
+              const SizedBox(height: 20),
+
+              // Connect Partner Prominent Card (Shown when not connected yet)
+              if (activePair == null || activePair.partnerHandle == '@connect' || activePair.id == 'empty') ...[
+                GlassCard(
+                  padding: const EdgeInsets.all(20),
+                  backgroundColor: tokens.primary.withOpacity(0.25),
+                  borderColor: tokens.primary.withOpacity(0.5),
+                  borderWidth: 2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: tokens.accentGradient,
+                            ),
+                            child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 24),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.appRepo.isTamil ? 'பார்ட்னரை இணைக்கவும்' : 'Connect Your Partner',
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Colors.white),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  widget.appRepo.isTamil
+                                      ? 'இருவரும் இணைந்து Tasks, Pet, Songs ஒன்றாகக் கேட்க இந்த இணைப்பை பகிரவும்!'
+                                      : 'Connect to grow your virtual pet, complete daily tasks & sync music together!',
+                                  style: TextStyle(fontSize: 12, color: tokens.textSecondary, height: 1.3),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              icon: const Icon(Icons.share_rounded, size: 16),
+                              label: Text(widget.appRepo.isTamil ? 'WhatsApp அழைப்பு' : 'WhatsApp Invite'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF25D366),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              ),
+                              onPressed: () {
+                                final myHandle = widget.appRepo.currentUserProfile?.handle ?? '@user';
+                                final link = IdGenerator.buildInviteLink(myHandle);
+                                final msg = widget.appRepo.isTamil
+                                    ? 'ஹாய்! Love & Friends ஆப்பில் என்னுடன் இணைந்து நமது விர்ச்சுவல் செடியை வளர்க்கவும், பாடல்களை ஒன்றாகக் கேட்கவும் இந்த லிங்கைத் திறக்கவும்: $link'
+                                    : 'Hey! Join me on Love & Friends to grow our shared pet, complete daily tasks and listen to music together: $link';
+                                Share.share(msg);
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              icon: const Icon(Icons.person_add_rounded, size: 16),
+                              label: Text(widget.appRepo.isTamil ? 'ID உள்ளிட' : 'Enter Handle'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.white,
+                                side: const BorderSide(color: Colors.white38),
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                              ),
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ConnectionRequestsScreen(appRepo: widget.appRepo),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
 
               // 3D Tilt Today's Challenge Highlight Card
               TiltCard3D(

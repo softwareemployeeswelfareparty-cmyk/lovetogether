@@ -109,8 +109,8 @@ class AppRepository extends ChangeNotifier {
     }
   }
 
-  Future<void> updateProfile({required String displayName, String? avatarUrl}) async {
-    await _activeDataSource.updateProfile(displayName: displayName, avatarUrl: avatarUrl);
+  Future<void> updateProfile({required String displayName, String? handle, String? avatarUrl}) async {
+    await _activeDataSource.updateProfile(displayName: displayName, handle: handle, avatarUrl: avatarUrl);
     _currentUserProfile = await _activeDataSource.getCurrentUserProfile();
     notifyListeners();
   }

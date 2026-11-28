@@ -83,7 +83,79 @@ class ProfileScreen extends StatelessWidget {
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: tokens.textSecondary, fontWeight: FontWeight.w600),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
+            Center(
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.edit_outlined, size: 16),
+                label: const Text('Edit Profile & Handle'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  side: BorderSide(color: tokens.surfaceBorder),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                ),
+                onPressed: () {
+                  final nameCtrl = TextEditingController(text: name);
+                  final handleCtrl = TextEditingController(text: handle);
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      backgroundColor: const Color(0xFF1E1428),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                      title: const Text('Edit Profile', style: TextStyle(color: Colors.white)),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          TextField(
+                            controller: nameCtrl,
+                            style: const TextStyle(color: Colors.white),
+                            decoration: const InputDecoration(
+                              labelText: 'Display Name',
+                              labelStyle: TextStyle(color: Colors.white70),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          TextField(
+                            controller: handleCtrl,
+                            style: const TextStyle(color: Colors.white),
+                            decoration: const InputDecoration(
+                              labelText: 'Handle (@username)',
+                              labelStyle: TextStyle(color: Colors.white70),
+                              helperText: 'Your partner connects using this handle.',
+                              helperStyle: TextStyle(color: Colors.white54, fontSize: 11),
+                            ),
+                          ),
+                        ],
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: const Text('Cancel', style: TextStyle(color: Colors.white70)),
+                        ),
+                        ElevatedButton(
+                          onPressed: () async {
+                            final newName = nameCtrl.text.trim();
+                            var newHandle = handleCtrl.text.trim();
+                            if (newHandle.isNotEmpty && !newHandle.startsWith('@')) {
+                              newHandle = '@$newHandle';
+                            }
+                            if (newName.isNotEmpty) {
+                              await appRepo.updateProfile(
+                                displayName: newName,
+                                handle: newHandle.isNotEmpty ? newHandle : null,
+                              );
+                            }
+                            if (ctx.mounted) Navigator.of(ctx).pop();
+                          },
+                          style: ElevatedButton.styleFrom(backgroundColor: tokens.primary),
+                          child: const Text('Save'),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
 
             // Shareable Invite Link Card
             GlassCard(
