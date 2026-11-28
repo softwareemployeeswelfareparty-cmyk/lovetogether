@@ -128,3 +128,37 @@ INSERT INTO public.themed_dates (title, month, day, theme_name, accent_color, gr
 ('New Year Celebration', 1, 1, 'new_year', '#00CEC9', 'Happy New Year! Here is to new streaks and memories! 🎆🥂')
 ON CONFLICT (month, day, theme_name) DO UPDATE SET
 title = EXCLUDED.title, accent_color = EXCLUDED.accent_color, greeting_text = EXCLUDED.greeting_text;
+
+
+-- ========================================================
+-- SEED DATA: GIFT CATALOG, ENCOURAGEMENTS & AD CONFIG
+-- ========================================================
+
+-- Gift Catalog Seed
+INSERT INTO public.gift_catalog (name_en, name_ta, gift_type, cost_coins, total_portions, emoji, description_en, description_ta) VALUES
+('Artisan Chocolate Box', 'சுவையான சாக்லேட் பெட்டி', 'consumable', 60, 14, '🍫', 'Enjoy 1 piece each day! Sender receives a push notification.', 'தினமும் ஒரு சாக்லேட் துண்டு சுவைக்கலாம். அனுப்பியவருக்கு நோட்டிபிகேஷன் செல்லும்.'),
+('Mini Bonsai Tree', 'மினி போன்சாய் செடி', 'growing', 80, 1, '🪴', 'Requires daily watering and love from the recipient.', 'பெறுபவர் தினமும் தண்ணீர் ஊற்றி வளர்க்க வேண்டும்.'),
+('Rose Quartz Pendant', 'ரோஸ் குவார்ட்ஸ் டாலர்', 'keepsake', 120, 1, '💎', 'A timeless keepsake stored in your story timeline forever.', 'உங்கள் நினைவுகளின் டைம்லைனில் நிரந்தரமாக சேமிக்கப்படும்.'),
+('Midnight Mystery Letter', 'நள்ளிரவு ரகசிய கடிதம்', 'timed', 50, 1, '💌', 'Opens automatically at a chosen special hour.', 'நீங்கள் குறிப்பிடும் குறிப்பிட்ட நேரத்தில் மட்டுமே திறக்கும்.'),
+('Warm Woolen Scarf', 'கம்பளி சால்வை', 'keepsake', 75, 1, '🧣', 'Wrap them in comfort even across long distances.', 'தூரத்தில் இருந்தாலும் உங்கள் கதகதப்பை உணர வைக்கும்.'),
+('Box of Macarons', 'பிரெஞ்சு மக்காரூன்ஸ்', 'consumable', 50, 7, '🧁', '7 delicious treats to sweeten their week.', 'வாரத்தின் 7 நாட்களும் இனிக்க வைக்கும் சுவை.')
+ON CONFLICT DO NOTHING;
+
+-- Encouragements Seed (Bilingual)
+INSERT INTO public.encouragements (pair_type, text_en, text_ta, category) VALUES
+('love', 'True love is choosing each other even on the days that feel a little heavy. You are each other''s peace.', 'காதல் என்பது கடினமான நாட்களிலும் ஒருவருக்கொருவர் துணையாக நிற்பது. நீங்கள் தான் உங்கள் துணையின் மனஅமைதி.', 'daily'),
+('love', 'A soft word and a warm hug can heal hours of exhaustion. Check on your person today.', 'ஒரு கனிவான வார்த்தையும் அரவணைப்பும் பல மணிநேர சோர்வை நீக்கும். உங்கள் அன்பிற்கு குரல் கொடுங்கள்.', 'daily'),
+('love', 'Your relationship is a garden. Daily check-ins are the sunshine and water it needs to bloom.', 'உங்கள் காதல் ஒரு பூந்தோட்டம். தினசரி உரையாடலே அது மலர தேவையான நீர் மற்றும் சூரிய ஒளி.', 'daily'),
+('friend', 'A true friend knows the song in your heart and sings it back to you when you forget the words.', 'உண்மை நண்பன் உன் இதயத்தின் பாடலை அறிவான்; நீ மறக்கும் போது அதை உனக்கு பாடிக்காட்டுவான்.', 'daily'),
+('friend', 'Good friends are like stars: you don''t always see them, but you know they''re always there.', 'நல்ல நண்பர்கள் விண்மீன்கள் போன்றவர்கள்; எப்போதும் பார்க்க முடியாவிட்டாலும் அவர்கள் இருப்பதை நீ அறிவாய்.', 'daily'),
+('friend', 'Celebrate every small win today. Even a 10-minute focus session counts towards greatness!', 'இன்று உன் ஒவ்வொரு சிறிய வெற்றியையும் கொண்டாடு. 10 நிமிட முயற்சியும் உன்னை உயர்த்தும்!', 'daily')
+ON CONFLICT DO NOTHING;
+
+-- Ad Config Seed
+INSERT INTO public.ad_config (ad_type, is_enabled, daily_cap, min_interval_minutes) VALUES
+('rewarded', true, 6, 0),
+('banner', true, 999, 0),
+('native', true, 999, 0),
+('interstitial', true, 4, 30),
+('app_open', true, 4, 240)
+ON CONFLICT (ad_type) DO NOTHING;

@@ -16,6 +16,14 @@ import '../pet/virtual_pet_screen.dart';
 import '../focus/focus_together_screen.dart';
 import '../lists/shared_lists_screen.dart';
 import '../cards/appreciation_cards_screen.dart';
+import '../gifts/virtual_gifts_screen.dart';
+import '../gifts/open_when_letters_screen.dart';
+import '../timeline/story_timeline_screen.dart';
+import '../dreams/vision_board_screen.dart';
+import '../goals/shared_goals_habits_screen.dart';
+import '../motivation/motivation_screen.dart';
+import '../monetization/premium_screen.dart';
+import '../../core/widgets/ad_banner_widget.dart';
 
 class PairSpaceScreen extends StatefulWidget {
   final AppRepository appRepo;
@@ -114,12 +122,36 @@ class _PairSpaceScreenState extends State<PairSpaceScreen> {
                     ),
                   ),
 
-                  // Streak Counter
-                  StreakCounterWidget(
-                    currentStreak: streak,
-                    bestStreak: bestStreak,
-                    isAtRisk: isAtRisk,
-                    pairType: widget.appRepo.activePairType,
+                  // Premium Button & Streak Counter
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.lightImpact();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => PremiumSubscriptionScreen(pairType: widget.appRepo.activePairType),
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          margin: const EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.withOpacity(0.18),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.amber.withOpacity(0.4)),
+                          ),
+                          child: const Icon(Icons.star_rounded, color: Colors.amber, size: 18),
+                        ),
+                      ),
+                      StreakCounterWidget(
+                        currentStreak: streak,
+                        bestStreak: bestStreak,
+                        isAtRisk: isAtRisk,
+                        pairType: widget.appRepo.activePairType,
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -667,6 +699,256 @@ class _PairSpaceScreenState extends State<PairSpaceScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+
+              // Row 6: Virtual Gifts & Coins & Open When Letters
+              Row(
+                children: [
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => VirtualGiftsScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.purpleAccent.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('🎁', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Gifts & Coins', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Surprises & Treats', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => OpenWhenLettersScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.pinkAccent.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('💌', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Open When...', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Comfort letters', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Row 7: Story Timeline & Vision Board (Dreams)
+              Row(
+                children: [
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => StoryTimelineScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.indigoAccent.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('📖', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Our Story', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Meetups & Timeline', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => VisionBoardScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.tealAccent.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('🌌', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Vision Board', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Shared Dreams', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+
+              // Row 8: Habits & Funds & Motivation & Wins
+              Row(
+                children: [
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => SharedGoalsHabitsScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.amberAccent.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('🎯', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Habits & Funds', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Streaks & Travel', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TiltCard3D(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => MotivationScreen(appRepo: widget.appRepo),
+                          ),
+                        );
+                      },
+                      child: GlassCard(
+                        padding: const EdgeInsets.all(16),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.deepOrangeAccent.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Text('🏆', style: TextStyle(fontSize: 18)),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text('Motivation', style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontSize: 14)),
+                                  Text('Wins & Big Days', style: TextStyle(fontSize: 11, color: tokens.textSecondary)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // Bottom Adaptive Banner Ad
+              const AdaptiveAdBannerWidget(screenName: 'pair_space'),
             ],
           ),
         ),

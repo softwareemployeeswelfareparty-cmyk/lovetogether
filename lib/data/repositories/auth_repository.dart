@@ -137,7 +137,7 @@ class AuthRepository extends ChangeNotifier {
       return false;
     }
 
-    final cleanToken = token.trim();
+    final cleanToken = token.replaceAll(RegExp(r'\s+'), '').trim();
     if (cleanToken.length < 6 || cleanToken.length > 8) {
       _errorMessage = isTamil
           ? 'முழுமையான OTP குறியீட்டை (6-8 இலக்கங்கள்) உள்ளிடவும்.'

@@ -147,20 +147,24 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                         TextField(
                           controller: _otpController,
                           keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(8),
+                          ],
                           textAlign: TextAlign.center,
-                          maxLength: 8,
                           style: const TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: 8,
+                            letterSpacing: 6,
                             color: Colors.white,
                           ),
                           decoration: InputDecoration(
                             counterText: '',
-                            hintText: '• • • • • •',
+                            hintText: '6-8 DIGIT OTP',
                             hintStyle: TextStyle(
-                              color: Colors.white.withOpacity(0.2),
-                              letterSpacing: 8,
+                              color: Colors.white.withOpacity(0.25),
+                              fontSize: 16,
+                              letterSpacing: 2,
                             ),
                             filled: true,
                             fillColor: Colors.black.withOpacity(0.2),
@@ -178,15 +182,32 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                             ),
                           ),
                           onChanged: (val) {
-                            final len = val.trim().length;
-                            // Auto trigger if maximum 8 digits reached
-                            if (len == 8) {
+                            final clean = val.replaceAll(RegExp(r'\D'), '');
+                            if (clean != val) {
+                              _otpController.text = clean;
+                              _otpController.selection = TextSelection.fromPosition(
+                                TextPosition(offset: clean.length),
+                              );
+                            }
+                            if (clean.length == 8) {
                               _verify();
                             }
                             setState(() {});
                           },
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 10),
+                        Text(
+                          isTa
+                              ? 'குறிப்பு: மின்னஞ்சலில் குறியீடு இரண்டு வரிகளாக இருந்தால் அனைத்து 8 இலக்கங்களையும் உள்ளிடவும்.'
+                              : 'Note: If the code in your email wraps onto 2 lines, please enter all 8 digits.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: tokens.textSecondary.withOpacity(0.8),
+                            fontStyle: FontStyle.italic,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
 
                         // Verify Button
                         ElevatedButton(

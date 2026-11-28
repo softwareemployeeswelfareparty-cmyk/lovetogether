@@ -6,6 +6,7 @@ class GlassCard extends StatelessWidget {
   final double borderRadius;
   final double blur;
   final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? margin;
   final Color? backgroundColor;
   final Color? borderColor;
   final double borderWidth;
@@ -17,6 +18,7 @@ class GlassCard extends StatelessWidget {
     this.borderRadius = 20,
     this.blur = 16,
     this.padding = const EdgeInsets.all(16),
+    this.margin,
     this.backgroundColor,
     this.borderColor,
     this.borderWidth = 1.0,
@@ -52,7 +54,7 @@ class GlassCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return Material(
+      content = Material(
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(borderRadius),
@@ -60,6 +62,10 @@ class GlassCard extends StatelessWidget {
           child: content,
         ),
       );
+    }
+
+    if (margin != null) {
+      return Padding(padding: margin!, child: content);
     }
 
     return content;

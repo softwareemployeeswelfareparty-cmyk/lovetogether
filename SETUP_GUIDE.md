@@ -65,7 +65,7 @@ In the Supabase Dashboard, go to **Authentication** -> **Email Templates** -> **
     .logo { width: 64px; height: 64px; background: linear-gradient(135deg, #FF3366, #FF758C); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; color: white; font-size: 28px; line-height: 64px; margin-left: auto; margin-right: auto; }
     h1 { color: #ffffff; font-size: 22px; font-weight: 800; margin: 0 0 12px; }
     p { color: #f9d2e0; font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
-    .code-box { background-color: #160617; border: 1.5px dashed #FF3366; border-radius: 16px; padding: 16px 12px; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #ffffff; margin: 20px auto; font-family: 'Courier New', Courier, monospace; white-space: nowrap; word-break: keep-all; display: block; max-width: 360px; box-sizing: border-box; }
+    .code-box { background-color: #160617; border: 1.5px dashed #FF3366; border-radius: 16px; padding: 16px 12px; font-size: 24px; font-weight: 800; letter-spacing: 4px; color: #ffffff; margin: 20px auto; font-family: 'Courier New', Courier, monospace; white-space: nowrap; word-break: keep-all; display: block; max-width: 340px; box-sizing: border-box; }
     .footer { font-size: 12px; color: rgba(255, 255, 255, 0.4); margin-top: 28px; }
   </style>
 </head>
