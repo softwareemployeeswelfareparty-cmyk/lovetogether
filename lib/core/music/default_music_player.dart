@@ -26,7 +26,11 @@ class DefaultMusicPlayer implements MusicPlayerInterface {
   @override
   Future<void> playTrack(SongTrack track) async {
     await _player.stop();
-    await _player.play(UrlSource(track.audioUrl));
+    if (track.audioUrl.startsWith('http://') || track.audioUrl.startsWith('https://')) {
+      await _player.play(UrlSource(track.audioUrl));
+    } else {
+      await _player.play(DeviceFileSource(track.audioUrl));
+    }
   }
 
   @override
