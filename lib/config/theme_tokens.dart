@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-enum PairType { love, friend }
+enum PairType { love, friend, crush }
 
 class AppThemeTokens {
   final PairType pairType;
@@ -99,7 +99,45 @@ class AppThemeTokens {
     themeLabel: 'Friend Space',
   );
 
+  // Crush Theme: Soft, private, dreamy, delicate purple/violet twilight vibes
+  static const AppThemeTokens crush = AppThemeTokens(
+    pairType: PairType.crush,
+    primary: Color(0xFFA29BFE),
+    secondary: Color(0xFFE056FD),
+    accent: Color(0xFFFFD1DC),
+    backgroundDark: Color(0xFF130E24),
+    backgroundLight: Color(0xFFF7F5FC),
+    surfaceGlass: Color(0x33A29BFE),
+    surfaceBorder: Color(0x44E056FD),
+    textPrimary: Colors.white,
+    textSecondary: Color(0xFFE5DEFF),
+    backgroundGradient: LinearGradient(
+      colors: [Color(0xFF1A1230), Color(0xFF271745), Color(0xFF0F091C)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    cardGradient: LinearGradient(
+      colors: [Color(0x38A29BFE), Color(0x18E056FD)],
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+    ),
+    accentGradient: LinearGradient(
+      colors: [Color(0xFFA29BFE), Color(0xFFE056FD)],
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+    ),
+    themeIcon: Icons.auto_awesome_rounded,
+    themeLabel: 'Crush Space',
+  );
+
   static AppThemeTokens of(PairType type) {
-    return type == PairType.love ? love : friend;
+    switch (type) {
+      case PairType.love:
+        return love;
+      case PairType.friend:
+        return friend;
+      case PairType.crush:
+        return crush;
+    }
   }
 }

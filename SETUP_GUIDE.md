@@ -57,25 +57,26 @@ In the Supabase Dashboard, go to **Authentication** -> **Email Templates** -> **
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Your Login Code</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Verification Code</title>
   <style>
     body { margin: 0; padding: 0; background-color: #140816; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    .container { max-width: 500px; margin: 40px auto; background-color: #240c24; border-radius: 24px; padding: 40px 32px; border: 1px solid rgba(255, 75, 114, 0.3); text-align: center; }
-    .logo { width: 64px; height: 64px; background: linear-gradient(135deg, #FF3366, #FF758C); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 24px; color: white; font-size: 28px; line-height: 64px; }
-    h1 { color: #ffffff; font-size: 26px; font-weight: 800; margin: 0 0 12px; }
-    p { color: #f9d2e0; font-size: 15px; line-height: 1.5; margin: 0 0 24px; }
-    .code-box { background-color: #160617; border: 1.5px dashed #FF3366; border-radius: 16px; padding: 20px; font-size: 36px; font-weight: 800; letter-spacing: 12px; color: #ffffff; margin: 24px 0; }
-    .footer { font-size: 12px; color: rgba(255, 255, 255, 0.4); margin-top: 32px; }
+    .container { max-width: 480px; margin: 30px auto; background-color: #240c24; border-radius: 24px; padding: 36px 24px; border: 1px solid rgba(255, 75, 114, 0.3); text-align: center; }
+    .logo { width: 64px; height: 64px; background: linear-gradient(135deg, #FF3366, #FF758C); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 20px; color: white; font-size: 28px; line-height: 64px; margin-left: auto; margin-right: auto; }
+    h1 { color: #ffffff; font-size: 22px; font-weight: 800; margin: 0 0 12px; }
+    p { color: #f9d2e0; font-size: 14px; line-height: 1.5; margin: 0 0 20px; }
+    .code-box { background-color: #160617; border: 1.5px dashed #FF3366; border-radius: 16px; padding: 16px 12px; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #ffffff; margin: 20px auto; font-family: 'Courier New', Courier, monospace; white-space: nowrap; word-break: keep-all; display: block; max-width: 360px; box-sizing: border-box; }
+    .footer { font-size: 12px; color: rgba(255, 255, 255, 0.4); margin-top: 28px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="logo">❤️</div>
-    <h1>Your Secure Verification Code</h1>
-    <p>Welcome back to Love & Friends. Enter the 6-digit code below to access your private pair space:</p>
+    <h1>Love &amp; Friends</h1>
+    <p>Use the verification code below to access your private pair space:<br><span style="color:#FFB8C6; font-size:13px;">கணக்கை உறுதிப்படுத்த கீழே உள்ள சரிபார்ப்புக் குறியீட்டைப் பயன்படுத்தவும்:</span></p>
     <div class="code-box">{{ .Token }}</div>
-    <p>This code expires in 10 minutes. If you did not request this code, you can safely ignore this email.</p>
-    <div class="footer">Love & Friends • Daily Streaks, Games & Synced Music</div>
+    <p style="font-size: 13px; color: #f9d2e0;">⏳ This code will expire in <strong>10 minutes</strong>.<br>If you did not request this, you can safely ignore this email.</p>
+    <div class="footer">Love &amp; Friends • Daily Streaks, Tasks &amp; Games</div>
   </div>
 </body>
 </html>

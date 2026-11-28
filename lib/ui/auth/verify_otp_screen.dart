@@ -42,11 +42,12 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
   @override
   Widget build(BuildContext context) {
     const tokens = AppThemeTokens.love;
+    final isTa = widget.authRepo.isTamil;
     final email = widget.authRepo.pendingEmail ?? 'your email';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Verify Email'),
+        title: Text(isTa ? 'மின்னஞ்சலைச் சரிபார்க்கவும்' : 'Verify Email'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded),
           onPressed: () => Navigator.of(context).pop(),
@@ -84,9 +85,9 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                   ),
                   const SizedBox(height: 24),
 
-                  const Text(
-                    'Check Your Inbox',
-                    style: TextStyle(
+                  Text(
+                    isTa ? 'மின்னஞ்சலை சரிபார்க்கவும்' : 'Check Your Inbox',
+                    style: const TextStyle(
                       fontSize: 26,
                       fontWeight: FontWeight.w800,
                       color: Colors.white,
@@ -94,7 +95,9 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'We sent a 6-digit verification code to:\n$email',
+                    isTa
+                        ? 'சரிபார்ப்புக் குறியீடு அனுப்பப்பட்ட மின்னஞ்சல்:\n$email'
+                        : 'We sent a verification code to:\n$email',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,
@@ -140,24 +143,24 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           },
                         ),
 
-                        // OTP Text Field
+                        // OTP Text Field (supports both 6 and 8 digit tokens)
                         TextField(
                           controller: _otpController,
                           keyboardType: TextInputType.number,
                           textAlign: TextAlign.center,
-                          maxLength: 6,
+                          maxLength: 8,
                           style: const TextStyle(
-                            fontSize: 32,
+                            fontSize: 26,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: 12,
+                            letterSpacing: 8,
                             color: Colors.white,
                           ),
                           decoration: InputDecoration(
                             counterText: '',
-                            hintText: '000000',
+                            hintText: '• • • • • •',
                             hintStyle: TextStyle(
                               color: Colors.white.withOpacity(0.2),
-                              letterSpacing: 12,
+                              letterSpacing: 8,
                             ),
                             filled: true,
                             fillColor: Colors.black.withOpacity(0.2),
@@ -175,16 +178,21 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                             ),
                           ),
                           onChanged: (val) {
-                            if (val.trim().length == 6) {
+                            final len = val.trim().length;
+                            // Auto trigger if maximum 8 digits reached
+                            if (len == 8) {
                               _verify();
                             }
+                            setState(() {});
                           },
                         ),
                         const SizedBox(height: 20),
 
                         // Verify Button
                         ElevatedButton(
-                          onPressed: _isVerifying ? null : _verify,
+                          onPressed: (_isVerifying || _otpController.text.trim().length < 6)
+                              ? null
+                              : _verify,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: tokens.primary,
                             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -199,9 +207,13 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                   child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                                 )
                               : Text(
-                                  widget.authRepo.isSignUpMode
-                                      ? 'Verify OTP & Complete Sign Up'
-                                      : 'Verify OTP & Sign In',
+                                  isTa
+                                      ? (widget.authRepo.isSignUpMode
+                                          ? 'சரிபார்த்து கணக்கைத் தொடங்கு'
+                                          : 'சரிபார்த்து உள்நுழைக')
+                                      : (widget.authRepo.isSignUpMode
+                                          ? 'Verify OTP & Complete Sign Up'
+                                          : 'Verify OTP & Sign In'),
                                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                                 ),
                         ),
@@ -221,7 +233,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                   widget.authRepo.resendOtp();
                                 },
                                 child: Text(
-                                  'Resend OTP Code',
+                                  isTa ? 'OTP-ஐ மீண்டும் அனுப்புக' : 'Resend OTP Code',
                                   style: TextStyle(
                                     color: tokens.primary,
                                     fontWeight: FontWeight.w700,
@@ -231,7 +243,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                             }
 
                             return Text(
-                              'Resend code in ${cooldown}s',
+                              isTa ? 'மறுமுறை அனுப்ப ${cooldown}s' : 'Resend code in ${cooldown}s',
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 13,

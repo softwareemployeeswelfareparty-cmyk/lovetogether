@@ -21,6 +21,7 @@ class AuthRepository extends ChangeNotifier {
   int _resendCooldown = 0;
   Timer? _cooldownTimer;
   bool _isSignUpMode = true;
+  String _language = 'en';
 
   AuthRepository({SupabaseClient? client}) : _supabaseClient = client;
 
@@ -32,6 +33,18 @@ class AuthRepository extends ChangeNotifier {
   bool get isGuest => _status == AuthStatus.guestMode;
   bool get canResendOtp => _resendCooldown <= 0;
   bool get isSignUpMode => _isSignUpMode;
+  String get language => _language;
+  bool get isTamil => _language == 'ta';
+
+  void setLanguage(String lang) {
+    if (_language != lang) {
+      _language = lang;
+      if (_isInitialized) {
+        _prefs.setString('app_language', lang);
+      }
+      notifyListeners();
+    }
+  }
 
   void setSignUpMode(bool isSignUp) {
     if (_isSignUpMode != isSignUp) {
@@ -52,6 +65,7 @@ class AuthRepository extends ChangeNotifier {
   Future<void> init() async {
     if (_isInitialized) return;
     _prefs = await SharedPreferences.getInstance();
+    _language = _prefs.getString('app_language') ?? 'en';
 
     final isGuestSaved = _prefs.getBool('is_guest_mode') ?? false;
 
@@ -110,33 +124,51 @@ class AuthRepository extends ChangeNotifier {
     }
   }
 
-  /// Verifies the 6-digit OTP code
+  /// Verifies the OTP code (supports both 6-digit and 8-digit codes)
   Future<bool> verifyOtp(String token) async {
     _errorMessage = null;
     final email = _pendingEmail;
 
     if (email == null) {
-      _errorMessage = 'No active email found. Please request a new OTP.';
+      _errorMessage = isTamil
+          ? 'மின்னஞ்சல் முகவரி கிடைக்கவில்லை. புதிய OTP கேட்கவும்.'
+          : 'No active email found. Please request a new OTP.';
       notifyListeners();
       return false;
     }
 
-    if (token.trim().length < 6) {
-      _errorMessage = 'Please enter the complete 6-digit code.';
+    final cleanToken = token.trim();
+    if (cleanToken.length < 6 || cleanToken.length > 8) {
+      _errorMessage = isTamil
+          ? 'முழுமையான OTP குறியீட்டை (6-8 இலக்கங்கள்) உள்ளிடவும்.'
+          : 'Please enter the complete verification code (6-8 digits).';
       notifyListeners();
       return false;
     }
 
     try {
       if (_supabaseClient != null) {
-        final res = await _supabaseClient!.auth.verifyOTP(
-          email: email,
-          token: token.trim(),
-          type: OtpType.email,
-        );
+        AuthResponse? res;
+        // Try verification with OtpType.email or OtpType.signup
+        try {
+          res = await _supabaseClient!.auth.verifyOTP(
+            email: email,
+            token: cleanToken,
+            type: _isSignUpMode ? OtpType.signup : OtpType.email,
+          );
+        } on AuthException catch (_) {
+          // Fallback to the other OtpType in case Supabase issued it under email vs signup
+          res = await _supabaseClient!.auth.verifyOTP(
+            email: email,
+            token: cleanToken,
+            type: _isSignUpMode ? OtpType.email : OtpType.signup,
+          );
+        }
 
         if (res.session == null) {
-          _errorMessage = 'Verification failed or code expired.';
+          _errorMessage = isTamil
+              ? 'சரிபார்ப்பு தோல்வியடைந்தது அல்லது குறியீடு காலாவதியானது.'
+              : 'Verification failed or code expired.';
           notifyListeners();
           return false;
         }
@@ -158,7 +190,9 @@ class AuthRepository extends ChangeNotifier {
       notifyListeners();
       return false;
     } catch (e) {
-      _errorMessage = 'Verification error. Please verify the code and try again.';
+      _errorMessage = isTamil
+          ? 'சரிபார்ப்பு பிழை. குறியீட்டைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்.'
+          : 'Verification error. Please verify the code and try again.';
       notifyListeners();
       return false;
     }

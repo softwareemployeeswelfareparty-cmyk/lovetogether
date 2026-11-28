@@ -179,15 +179,28 @@ class _ParticlePainter extends CustomPainter {
       canvas.translate(px, py);
       canvas.rotate(p.rotation + progress * pi);
 
-      if (isLove) {
+      if (pairType == PairType.love) {
         // Draw Heart
         _drawHeart(canvas, p.size, paint);
+      } else if (pairType == PairType.crush) {
+        // Draw Sparkle
+        _drawSparkle(canvas, p.size, paint);
       } else {
         // Draw 4-point Star
         _drawStar(canvas, p.size, paint);
       }
       canvas.restore();
     }
+  }
+
+  void _drawSparkle(Canvas canvas, double s, Paint paint) {
+    canvas.drawCircle(Offset.zero, s * 0.3, paint);
+    final p2 = Paint()
+      ..color = paint.color
+      ..strokeWidth = 1.5
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(-s * 0.6, 0), Offset(s * 0.6, 0), p2);
+    canvas.drawLine(Offset(0, -s * 0.6), Offset(0, s * 0.6), p2);
   }
 
   void _drawHeart(Canvas canvas, double s, Paint paint) {

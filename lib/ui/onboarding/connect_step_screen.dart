@@ -41,7 +41,8 @@ class _ConnectStepScreenState extends State<ConnectStepScreen> {
     HapticFeedback.lightImpact();
     final link = IdGenerator.buildInviteLink(widget.userHandle);
     final isLove = widget.initialType == PairType.love;
-    final typeName = isLove ? 'couple space' : 'bestie space';
+    final isCrush = widget.initialType == PairType.crush;
+    final typeName = isLove ? 'couple space' : (isCrush ? 'crush space' : 'bestie space');
 
     Share.share(
       'Connect with me on Love app! Let\'s build our daily streak in our private $typeName: $link',

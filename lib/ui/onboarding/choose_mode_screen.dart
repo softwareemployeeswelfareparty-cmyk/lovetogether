@@ -39,146 +39,74 @@ class _ChooseModeScreenState extends State<ChooseModeScreen> {
         pairType: _selectedType,
         child: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 const Text(
                   'Choose Your First Connection',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 24,
                     fontWeight: FontWeight.w800,
                     color: Colors.white,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
-                  'You can add more connections later. Each connection is its own isolated pair space.',
+                  'Each connection has its own isolated pair space and dynamic theme.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
+                    fontSize: 13,
                     color: tokens.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 36),
-
-                // 1. Love Mode Selection Card
-                Expanded(
-                  child: TiltCard3D(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _selectedType = PairType.love);
-                    },
-                    child: GlassCard(
-                      backgroundColor: _selectedType == PairType.love
-                          ? const Color(0xFFFF3366).withOpacity(0.25)
-                          : Colors.white.withOpacity(0.05),
-                      borderColor: _selectedType == PairType.love
-                          ? const Color(0xFFFF3366)
-                          : Colors.white.withOpacity(0.12),
-                      borderWidth: _selectedType == PairType.love ? 2.5 : 1.0,
-                      padding: const EdgeInsets.all(22),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [Color(0xFFFF3366), Color(0xFFFF758C)],
-                              ),
-                            ),
-                            child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 36),
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Couple Space (Love)',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Romantic milestones, deeper intimacy, soft pink aesthetics, and couple challenge tasks.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 13, color: Color(0xFFF9D2E0), height: 1.35),
-                          ),
-                          if (_selectedType == PairType.love) ...[
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFF3366),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Text('SELECTED', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
                   ),
                 ),
                 const SizedBox(height: 18),
 
-                // 2. Friend Mode Selection Card
+                // 3 Mode Selection Cards
                 Expanded(
-                  child: TiltCard3D(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      setState(() => _selectedType = PairType.friend);
-                    },
-                    child: GlassCard(
-                      backgroundColor: _selectedType == PairType.friend
-                          ? const Color(0xFF6C5CE7).withOpacity(0.25)
-                          : Colors.white.withOpacity(0.05),
-                      borderColor: _selectedType == PairType.friend
-                          ? const Color(0xFF6C5CE7)
-                          : Colors.white.withOpacity(0.12),
-                      borderWidth: _selectedType == PairType.friend ? 2.5 : 1.0,
-                      padding: const EdgeInsets.all(22),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(16),
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                colors: [Color(0xFF6C5CE7), Color(0xFF00CEC9)],
-                              ),
-                            ),
-                            child: const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 36),
-                          ),
-                          const SizedBox(height: 16),
-                          const Text(
-                            'Bestie Space (Friend)',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
-                          ),
-                          const SizedBox(height: 8),
-                          const Text(
-                            'Playful chaos, inside jokes, hype energy, starry vibrant theme, and friendship streaks.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 13, color: Color(0xFFD2D8F9), height: 1.35),
-                          ),
-                          if (_selectedType == PairType.friend) ...[
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF6C5CE7),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Text('SELECTED', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Colors.white)),
-                            ),
-                          ],
-                        ],
+                  child: ListView(
+                    physics: const BouncingScrollPhysics(),
+                    children: [
+                      // 1. Love Mode Selection Card
+                      _buildModeCard(
+                        type: PairType.love,
+                        title: 'Couple Space (Love)',
+                        subtitle: 'Romantic milestones, intimacy, floating hearts & couple challenge tasks.',
+                        icon: Icons.favorite_rounded,
+                        primaryColor: const Color(0xFFFF3366),
+                        gradientColors: const [Color(0xFFFF3366), Color(0xFFFF758C)],
+                        textColor: const Color(0xFFF9D2E0),
                       ),
-                    ),
+                      const SizedBox(height: 14),
+
+                      // 2. Friend Mode Selection Card
+                      _buildModeCard(
+                        type: PairType.friend,
+                        title: 'Bestie Space (Friend)',
+                        subtitle: 'Playful chaos, inside jokes, hype energy, starry vibrant theme & streaks.',
+                        icon: Icons.auto_awesome_rounded,
+                        primaryColor: const Color(0xFF6C5CE7),
+                        gradientColors: const [Color(0xFF6C5CE7), Color(0xFF00CEC9)],
+                        textColor: const Color(0xFFD2D8F9),
+                      ),
+                      const SizedBox(height: 14),
+
+                      // 3. Crush Mode Selection Card
+                      _buildModeCard(
+                        type: PairType.crush,
+                        title: 'Crush Space (Crush)',
+                        subtitle: 'Soft, private, dreamy. Private moments diary, courage ladder & secret playlist.',
+                        icon: Icons.wb_twilight_rounded,
+                        primaryColor: const Color(0xFFA29BFE),
+                        gradientColors: const [Color(0xFFA29BFE), Color(0xFFE056FD)],
+                        textColor: const Color(0xFFE5DEFF),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
 
                 // Continue Button
                 ElevatedButton(
@@ -193,6 +121,75 @@ class _ChooseModeScreenState extends State<ChooseModeScreen> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModeCard({
+    required PairType type,
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color primaryColor,
+    required List<Color> gradientColors,
+    required Color textColor,
+  }) {
+    final isSelected = _selectedType == type;
+
+    return TiltCard3D(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _selectedType = type);
+      },
+      child: GlassCard(
+        backgroundColor: isSelected ? primaryColor.withOpacity(0.25) : Colors.white.withOpacity(0.05),
+        borderColor: isSelected ? primaryColor : Colors.white.withOpacity(0.12),
+        borderWidth: isSelected ? 2.5 : 1.0,
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: gradientColors),
+              ),
+              child: Icon(icon, color: Colors.white, size: 28),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Colors.white),
+                        ),
+                      ),
+                      if (isSelected)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: primaryColor,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Text('SELECTED', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Colors.white)),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 12, color: textColor, height: 1.35),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
